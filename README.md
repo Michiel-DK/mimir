@@ -6,14 +6,14 @@ Paper bots and trending feeds tell you what is new. Mimir tells you what, if any
 *your* lanes, and when to look again. The output nobody else ships is the row that says
 `PARKED — reopen when the laptop tier is memory-bound at 4k prompts`.
 
-Named after the counsellor Odin consults before deciding. Status: **v0**.
+Named after the counsellor Odin consults before deciding. Status: **v0**, as of 9 Nov 2026 (the last change here).
 
-**This is a public rework of a private project.** The author has run a private radar daily since
-mid-2026. This repo is that radar re-cut so that anyone with a `radar.yaml` can reproduce the
+**This is a public rework of a private project.** The author ran a private radar daily from June
+to November 2026, weekly since. This repo is that radar re-cut so that anyone with a `radar.yaml` can reproduce the
 judgement. The author's real profile, verdicts and pickup notes stay in a private repo; what ships
 here is a fictional profile (`radar.example.yaml`), one real week of feed, and one fresh agent's
 unedited run of the skill on that week (`examples/2026-10-19/`). `VERDICTS.md` and `pickup/` at the
-root are empty on purpose: they are where *your* triage writes.
+root are empty on purpose (a one-line header and a `.gitkeep`): they are where *your* triage writes.
 
 ## How it works
 
@@ -21,7 +21,7 @@ root are empty on purpose: they are where *your* triage writes.
 week (`examples/2026-10-19/`). You run the fetchers on your own schedule; the author's tracking runs
 in a private instance. The Actions below have no `schedule:` trigger here (`workflow_dispatch` only),
 so nothing updates this repo on its own. The snapshots under `data/` end on 2026-11-06, the date of
-this change.
+this change. This public cut was last synced on 9 Nov 2026; the instance it is cut from has moved on.
 
 ```
 radar.yaml  ─┐
@@ -46,7 +46,7 @@ fetchers    ─┘                 │
    commit it. Three things the triage cannot infer, so write them: a number behind every bar
    (licence, size, cost), a `watch:` prefix on any track with no lane, and a `pricing changes`
    page in `sources.pages` if you want a Prices line (without one the line is dropped).
-   `radar.example.yaml` shows all three. Verdicts come from this file and the fetched evidence only, never from a live read of
+   `radar.example.yaml` shows the first two, and the third as a commented-out example. Verdicts come from this file and the fetched evidence only, never from a live read of
    your repos.
 2. **Fetch.** Two GitHub Actions (manual-dispatch here; add a `schedule:` in your own fork or run the scripts from cron): daily trending (per language slice, with retries and a coverage
    sidecar so a silently missing slice is loud) and weekly papers (Hugging Face blog + arXiv through
@@ -141,6 +141,10 @@ were written down before the runs.
 
 ```
 radar.yaml              your profile (git-ignored by choice; radar.example.yaml is the shape)
+VERDICTS.md             empty here (header only): your triage prepends its sections
+pickup/                 empty here: one note per lane, written by your triage
+PAPERS.md               the candidate list fetch_papers.py and fetch_feeds.py write (default queries here)
+data/                   what the fetchers wrote up to 2026-11-06: daily/, rolling/, arrivals/, problems/, seen files
 scripts/fetch_trending.py   GitHub trending → data/daily/<date>.jsonl (+ .meta.json coverage)
 scripts/compute_trends.py   daily diff: newcomers / climbers / persisters, rolling top-N
 scripts/fetch_papers.py     HF blog + arXiv (OpenAlex) by track → PAPERS.md section
@@ -154,7 +158,10 @@ scripts/radar_config.py     the loader every fetcher reads radar.yaml through
 skills/radar-triage/    the triage procedure and its non-optional rules
 skills/radar-profile/   how to draft radar.yaml from a repo tree
 examples/2026-10-19/    one real week (papers section + arrivals) to try the skill on
+examples/profiles/      two more fictional profiles, with what a fresh agent produced on each
 tests/                  smoke tests, no network; .github/workflows/ci.yml runs them
+.github/workflows/      ci, leak-gate (push and pull request); daily, weekly, handoff (manual dispatch only)
+docs/inbox/             one working note: where this repo sits in the author's plan of 6 Nov 2026
 TEMPLATE.md             the output shape and verdict vocabulary
 TRAPS.md                how the data lies
 ```
