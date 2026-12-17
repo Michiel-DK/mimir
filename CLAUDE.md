@@ -10,7 +10,7 @@ python3 scripts/leak_gate.py --secrets-only .                                 # 
 
 ## Lane args
 
-`<HARNESS_DIR>` is `harness`: a pinned ignored clone, see laptop-scheduler README 'Build route'. Nothing under `harness/`,
+`<HARNESS_DIR>` is `harness`: a pinned ignored clone, set up outside this repo. Nothing under `harness/`,
 `.claude/workflows/`, `.claude/agents/` or `.claude/worktrees/` is ever committed here (`.gitignore`); the clone and its links exist only
 in a lane worktree. Pass the JSON below explicitly to the lane workflow; written in this file it does nothing. The commands are not
 workflow keys; the caller writes them into `brief` and `successCriterion`.
