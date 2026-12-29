@@ -76,27 +76,64 @@ fetchers    ─┘                 │
 
 ## Quickstart
 
+Set up. The virtual environment sits next to the clone, not in it, so the leak gate does not scan the
+installed packages:
+
 ```
 git clone https://github.com/Michiel-DK/mimir && cd mimir
+python3 -m venv ../mimir-venv && source ../mimir-venv/bin/activate
 pip install -r requirements.txt
-cp radar.example.yaml radar.yaml           # then edit, or run skills/radar-profile against your repos
+cp radar.example.yaml radar.yaml
+python3 -m unittest discover -s tests
+```
 
-# try the triage now, on a shipped week of real feed (no cron needed):
-#   in your agent: "run skills/radar-triage on examples/2026-10-19 against radar.yaml"
+The tests need no network. `radar.yaml` is now the fictional example profile, enough for a first try;
+for real verdicts edit it, or draft it with the `radar-profile` skill (below) against your repos.
 
-# your own feed, from the second week on:
-python3 scripts/fetch_trending.py && python3 scripts/compute_trends.py   # daily (on your own schedule)
-python3 scripts/fetch_papers.py            # weekly; OPENALEX_API_KEY optional
-python3 scripts/fetch_feeds.py             # weekly, after fetch_papers; reads sources.feeds / pages / problems_digest
-python3 scripts/arrivals.py --since <day after your last triage>          # → data/arrivals/<date>.md
-#   in your agent: "run skills/radar-triage on the newest PAPERS.md section + data/arrivals/<date>.md"
-python3 scripts/handoff.py --date <date> --dry-run   # then without --dry-run: one issue per moved lane, on its repo
-python3 scripts/handoff.py --date 2026-10-19 --dry-run --pickup-dir examples/2026-10-19/pickup   # hand-off on the shipped run, no agent needed
+See the hand-off on the shipped run, no agent needed and nothing sent:
 
-# the skill cites evidence it fetched; this does the fetching and the licence walk:
-python3 scripts/evidence.py --date <date> 2610.18813 hf:org/model owner/repo https://huggingface.co/blog/...
+```
+python3 scripts/handoff.py --date 2026-10-19 --dry-run --pickup-dir examples/2026-10-19/pickup
+```
 
-python3 -m unittest discover -s tests      # no network
+**Invoke the skill.** A skill here is a `SKILL.md` your agent follows, not a shell command. For Claude
+Code, copy both skills to where it looks for them (`.claude/` is git-ignored), then start it in the clone:
+
+```
+mkdir -p .claude/skills && cp -R skills/* .claude/skills/
+claude
+```
+
+and type this in the session, to triage the shipped week of real feed (no cron needed):
+
+```
+/radar-triage examples/2026-10-19 against radar.yaml
+```
+
+`/radar-profile <paths to your repos>` drafts the profile the same way. With any other agent, skip the
+copy and ask: "read `skills/radar-triage/SKILL.md` and follow it on `examples/2026-10-19` against `radar.yaml`".
+
+Your own feed, from the second week on. Run the first line daily, on your own schedule, and the other
+two weekly, in this order (`OPENALEX_API_KEY` is optional; `fetch_feeds.py` reads `sources.feeds`,
+`pages` and `problems_digest`, and does nothing while your profile has none):
+
+```
+python3 scripts/fetch_trending.py && python3 scripts/compute_trends.py
+python3 scripts/fetch_papers.py
+python3 scripts/fetch_feeds.py
+```
+
+The rest **needs your own input**: replace every `<...>` before you run a line. The first writes
+`data/arrivals/<date>.md`; then invoke `radar-triage` on the newest `PAPERS.md` section plus that file.
+The second is the fetching and licence walk the skill does for the evidence it cites, with one example
+of each kind of item. The third finds something only after your own triage of that date; without
+`--dry-run` it opens one issue per moved lane, on that lane's repo, so it needs your real lanes and `gh`
+with write access to them.
+
+```
+python3 scripts/arrivals.py --since <day after your last triage, YYYY-MM-DD>
+python3 scripts/evidence.py --date <date> 2610.18813 hf:<org/model> <owner/repo> https://huggingface.co/blog/<post>
+python3 scripts/handoff.py --date <date> --dry-run
 ```
 
 Two things the scripts guarantee that the prose cannot: `arrivals.py` computes **arrivals**
