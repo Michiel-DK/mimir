@@ -89,6 +89,7 @@ python3 -m unittest discover -s tests
 
 The tests need no network. `radar.yaml` is now the fictional example profile, enough for a first try;
 for real verdicts edit it, or draft it with the `radar-profile` skill (below) against your repos.
+In every new terminal, and in a cron job, go to the clone and run `source ../mimir-venv/bin/activate` first.
 
 See the hand-off on the shipped run, no agent needed and nothing sent:
 
